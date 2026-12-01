@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: tp6
+  annotations: 
+    kubernetes.io/change-cause: "init API version"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.14.2
+          ports:
+            - name: http
+              containerPort: 8080
+          volumeMounts:
+            - name: v-nginx-html
+              mountPath: /usr/share/nginx/html/
+              
+            - name: v-nginx-conf
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: default.conf
+              readOnly: true
+      volumes:
+        - name: v-nginx-html
+          configMap:
+            name: site-cm
+            items:
+              - key: index.html
+                path: index.html
+              - key: capture.png
+                path: capture.png
+                
+        - name: v-nginx-conf
+          configMap:
+            name: site-cm
+            items:
+              - key: default.conf
+                path: default.conf

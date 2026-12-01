@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vitrine
+  namespace: tp6
+  annotations: 
+    kubernetes.io/change-cause: "init API version"
+
+
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: box
+
+  
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+
+
+  template:
+    metadata:
+      labels:
+        app: box
+    spec:
+      containers:
+        - name: my-busybox
+          ports:
+            - name: http
+              containerPort: 80
+          image: busybox:1.36
+          env:
+            - name: NOM_POD
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: INEXISTANTE
+              valueFrom:
+                configMapKeyRef:
+                  name: affichage
+                  key: xxx
+                  optional: true
+            - name: API_USER
+              valueFrom:
+                secretKeyRef:
+                  name: api-credentials
+                  key: utilisateur
+          envFrom:
+            - configMapRef:
+                name: affichage
+          volumeMounts:
+            - name: v-secrets
+              mountPath: /etc/secrets
+              readOnly: true  
+          command: ["sh", "-c"]
+          args:
+            - >
+              while true; do
+                echo "$ENVIRONNEMENT $MESSAGE couleur $COULEUR depuis $NOM_POD";
+                sleep 5;
+              done
+
+      volumes:
+        - name: v-secrets
+          secret: 
+            secretName: api-credentials
+            defaultMode: 0400
+
+  
