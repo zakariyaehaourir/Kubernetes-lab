@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: affichage
+  namespace: tp6
+
+data:
+  MESSAGE: "Bonjour depuis l'environnement de recette" 
+  COULEUR: "vert"
+  ENVIRONNEMENT: "recette"
